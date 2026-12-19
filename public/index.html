@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d18">
+<title>Realistic Batch Image Studio V2</title>
+
+<style>
+:root {
+  --bg: #090d18;
+  --panel: #111827;
+  --panel2: #172235;
+  --border: #26354b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #60a5fa;
+  --green: #34d399;
+  --red: #fb7185;
+  --yellow: #fbbf24;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+}
+
+.container {
+  width: min(1100px, 94%);
+  margin: 0 auto;
+  padding: 25px 0 50px;
+}
+
+header {
+  margin-bottom: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  width: 45px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  font-size: 22px;
+}
+
+h1 {
+  font-size: clamp(22px, 4vw, 30px);
+  margin: 0;
+  letter-spacing: -0.7px;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 3px;
+}
+
+.status-banner {
+  margin-top: 20px;
+  padding: 12px 15px;
+  background: #102238;
+  border: 1px solid #1d4265;
+  border-radius: 12px;
+  color: #bfdbfe;
+  font-size: 13px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.panel h2 {
+  font-size: 17px;
+  margin: 0 0 15px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  color: #cbd5e1;
+  margin-bottom: 7px;
+}
+
+textarea, select, input[type="text"] {
+  width: 100%;
+  background: #0b1220;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  padding: 12px;
+  font-size: 14px;
+  outline: none;
+}
+
+textarea {
+  min-height: 210px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+textarea:focus, select:focus {
+  border-color: var(--accent);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 7px;
+}
+
+.input-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.file-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 13px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.file-label input { display: none; }
+
+.count {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.count strong { color: var(--accent); }
+
+.settings {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 13px;
+}
+
+.setting { min-width: 0; }
+
+select { cursor: pointer; }
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 17px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity .15s, transform .15s;
+}
+
+button:active { transform: scale(.98); }
+button:disabled { opacity: .4; cursor: not-allowed; }
+
+.primary {
+  background: #2563eb;
+  color: white;
+}
+
+.secondary {
+  background: #26354b;
+  color: white;
+}
+
+.success {
+  background: #047857;
+  color: white;
+}
+
+.danger {
+  background: #7f1d1d;
+  color: #fecaca;
+}
+
+.progress-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.progress-top strong { font-size: 15px; }
+
+.progress-percent {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.progress-track {
+  height: 10px;
+  border-radius: 20px;
+  background: #263247;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #2563eb, #34d399);
+  transition: width .25s;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 17px;
+}
+
+.stat {
+  background: #0b1220;
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: 11px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 22px;
+}
+
+.stat span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.stat.done strong { color: var(--green); }
+.stat.failed strong { color: var(--red); }
+.stat.waiting strong { color: var(--yellow); }
+
+.gallery-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+
+.gallery-header h2 { margin: 0; }
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.image-card {
+  min-width: 0;
+  background: #0b1220;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.image-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #172235;
+}
+
+.card-info { padding: 12px; }
+
+.card-title {
+  font-size: 12px;
+  color: #e2e8f0;
+  overflow-wrap: anywhere;
+  margin-bottom: 9px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.badge {
+  font-size: 10px;
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: #26354b;
+  color: #cbd5e1;
+}
+
+.badge.completed {
+  background: #064e3b;
+  color: #a7f3d0;
+}
+
+.badge.failed {
+  background: #7f1d1d;
+  color: #fecaca;
+}
+
+.badge.working {
+  background: #78350f;
+  color: #fde68a;
+}
+
+.download-btn {
+  padding: 7px 10px;
+  font-size: 11px;
+  background: #1d4ed8;
+  color: white;
+}
+
+.error-text {
+  color: #fda4af;
+  font-size: 11px;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 35px 10px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.footer {
+  color: var(--muted);
+  font-size: 11px;
+  text-align: center;
+  padding: 12px;
+}
+
+@media (max-width: 650px) {
+  .container { width: 92%; padding-top: 18px; }
+  .panel { padding: 15px; }
+  .settings { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .gallery { grid-template-columns: 1fr; }
+  .buttons button { flex: 1 1 100%; }
+  .gallery-header button { flex: 1; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div class="brand">
+    <div class="logo">✦</div>
+    <div>
+      <h1>Realistic Batch Image Studio</h1>
+      <div class="subtitle">Version 2 · Documentary Image Generation</div>
+    </div>
+  </div>
+
+  <div class="status-banner">
+    ● Cloudflare Workers AI · FLUX.2 Klein 4B<br>
+    Native generation: 1024 × 576 · Up to 50 prompts per batch
+  </div>
+</header>
+
+<section class="panel">
+  <h2>① Add your image prompts</h2>
+
+  <label for="prompts">Paste your prompts below — one prompt per line.</label>
+
+  <textarea id="prompts" placeholder="Paste your documentary image prompts here...
+
+Each line will become one generated image.
+You can add up to 50 prompts per batch."></textarea>
+
+  <div class="input-actions">
+    <label class="file-label">
+      📄 Upload TXT file
+      <input type="file" id="fileInput" accept=".txt,text/plain">
+    </label>
+    <div class="count"><strong id="promptCount">0</strong> / 50 prompts</div>
+  </div>
+
+  <div class="hint">
+    Empty lines are ignored. Each non-empty line is treated as a separate image prompt.
+  </div>
+</section>
+
+<section class="panel">
+  <h2>② Generation settings</h2>
+
+  <div class="settings">
+    <div class="setting">
+      <label for="style">Photography style</label>
+      <select id="style">
+        <option value="documentary">Realistic Documentary Photography</option>
+        <option value="cinematic">Cinematic Real-Life Photography</option>
+        <option value="news">Professional News Photography</option>
+        <option value="historical">Historical Documentary Photography</option>
+        <option value="portrait">Natural Portrait Photography</option>
+      </select>
+    </div>
+
+    <div class="setting">
+      <label for="ratio">Image ratio</label>
+      <select id="ratio">
+        <option value="16:9">16:9 Landscape</option>
+        <option value="1:1">1:1 Square</option>
+        <option value="9:16">9:16 Portrait</option>
+      </select>
+    </div>
+
+    <div class="setting">
+      <label for="workers">Parallel workers</label>
+      <select id="workers">
+        <option value="1">1 Worker</option>
+        <option value="2" selected>2 Workers</option>
+        <option value="3">3 Workers</option>
+        <option value="4">4 Workers</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="hint">
+    The selected ratio is applied to the generated image. Higher worker counts may use available generation capacity faster.
+  </div>
+
+  <div class="buttons">
+    <button class="primary" id="generateBtn">✦ Generate Images</button>
+    <button class="secondary" id="pauseBtn" disabled>Ⅱ Pause</button>
+    <button class="secondary" id="resumeBtn" disabled>▶ Resume</button>
+    <button class="success" id="retryBtn" disabled>↻ Retry Failed</button>
+    <button class="danger" id="clearBtn">Clear Batch</button>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="progress-top">
+    <strong>Generation progress</strong>
+    <span class="progress-percent" id="percent">0%</span>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <strong id="totalStat">0</strong>
+      <span>Total images</span>
+    </div>
+    <div class="stat done">
+      <strong id="successStat">0</strong>
+      <span>Completed</span>
+    </div>
+    <div class="stat failed">
+      <strong id="failedStat">0</strong>
+      <span>Failed</span>
+    </div>
+    <div class="stat waiting">
+      <strong id="waitingStat">0</strong>
+      <span>Queued</span>
+    </div>
+  </div>
+
+  <div class="hint" id="statusMessage">Ready. Add prompts to begin.</div>
+</section>
+
+<section class="panel">
+  <div class="gallery-header">
+    <h2>③ Generated images</h2>
+    <button class="success" id="downloadZipBtn" disabled>⬇ Download ZIP</button>
+  </div>
+
+  <div id="gallery" class="gallery">
+    <div class="empty" style="grid-column:1/-1">
+      Your generated images will appear here.
+    </div>
+  </div>
+</section>
+
+<div class="footer">
+  Realistic Batch Image Studio V2 · Powered by Cloudflare Workers AI
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<script>
+(() => {
+"use strict";
+
+const MAX_PROMPTS = 50;
+const DB_NAME = "rbis-v2";
+const STORE_NAME = "jobs";
+
+const elements = {
+  prompts: document.getElementById("prompts"),
+  fileInput: document.getElementById("fileInput"),
+  promptCount: document.getElementById("promptCount"),
+  style: document.getElementById("style"),
+  ratio: document.getElementById("ratio"),
+  workers: document.getElementById("workers"),
+  generate: document.getElementById("generateBtn"),
+  pause: document.getElementById("pauseBtn"),
+  resume: document.getElementById("resumeBtn"),
+  retry: document.getElementById("retryBtn"),
+  clear: document.getElementById("clearBtn"),
+  zip: document.getElementById("downloadZipBtn"),
+  gallery: document.getElementById("gallery"),
+  percent: document.getElementById("percent"),
+  progress: document.getElementById("progressFill"),
+  total: document.getElementById("totalStat"),
+  success: document.getElementById("successStat"),
+  failed: document.getElementById("failedStat"),
+  waiting: document.getElementById("waitingStat"),
+  status: document.getElementById("statusMessage")
+};
+
+let jobs = [];
+let paused = false;
+let running = false;
+let activeWorkers = 0;
+let db = null;
+let dbReady = false;
+let saveTimer = null;
+
+function makeId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+}
+
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) {
+      reject(new Error("Browser storage is unavailable."));
+      return;
+    }
+
+    const request = indexedDB.open(DB_NAME, 1);
+
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains(STORE_NAME)) {
+        database.createObjectStore(STORE_NAME, { keyPath: "id" });
+      }
+    };
+
+    request.onsuccess = () => {
+      db = request.result;
+      dbReady = true;
+      resolve(db);
+    };
+
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function saveJobs() {
+  if (!dbReady || !db) return Promise.resolve();
+
+  return new Promise(resolve => {
+    try {
+      const transaction = db.transaction(STORE_NAME, "readwrite");
+      const store = transaction.objectStore(STORE_NAME);
+      store.clear();
+
+      jobs.forEach(job => store.put(job));
+
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => resolve();
+      transaction.onabort = () => resolve();
+    } catch {
+      resolve();
+    }
+  });
+}
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    saveJobs();
+  }, 350);
+}
+
+function restoreJobs() {
+  return new Promise(resolve => {
+    if (!dbReady || !db) {
+      resolve();
+      return;
+    }
+
+    try {
+      const request = db.transaction(STORE_NAME, "readonly")
+        .objectStore(STORE_NAME).getAll();
+
+      request.onsuccess = () => {
+        jobs = Array.isArray(request.result) ? request.result : [];
+
+        jobs.forEach(job => {
+          if (job.status === "working") {
+            job.status = "queued";
+            job.error = "Generation was interrupted. Ready to continue.";
+          }
+        });
+
+        render();
+        saveJobs();
+        resolve();
+      };
+
+      request.onerror = () => resolve();
+    } catch {
+      resolve();
+    }
+  });
+}
+
+function getPrompts() {
+  return elements.prompts.value
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(Boolean);
+}
+
+function updatePromptCount() {
+  const count = getPrompts().length;
+  elements.promptCount.textContent = count;
+  elements.promptCount.style.color = count > MAX_PROMPTS ? "#fb7185" : "";
+}
+
+elements.prompts.addEventListener("input", updatePromptCount);
+
+elements.fileInput.addEventListener("change", async event => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  try {
+    elements.prompts.value = await file.text();
+    updatePromptCount();
+    elements.status.textContent = "Text file loaded successfully.";
+  } catch {
+    elements.status.textContent = "Could not read that text file.";
+  }
+
+  event.target.value = "";
+});
+
+function styleInstruction(style) {
+  const styles = {
+    documentary:
+      "Photorealistic documentary photography, authentic real-world appearance, natural lighting, candid human moments, realistic skin texture, genuine environment, professional documentary photojournalism.",
+    cinematic:
+      "Photorealistic cinematic real-life photography, natural cinematic lighting, realistic details, authentic human expressions, professional film still quality, believable real-world environment.",
+    news:
+      "Photorealistic professional news photography, authentic photojournalism, natural available light, realistic candid moment, accurate real-world details, professional press photograph.",
+    historical:
+      "Photorealistic historical documentary recreation, historically appropriate clothing and surroundings, believable period details, natural lighting, realistic photography, no fantasy elements.",
+    portrait:
+      "Photorealistic natural human portrait photography, realistic facial features and skin texture, natural expression, authentic lighting, professional camera photography."
+  };
+
+  return styles[style] || styles.documentary;
+}
+
+function buildPrompt(original) {
+  return styleInstruction(elements.style.value) +
+    " Create a believable real-life photograph showing the following scene: " +
+    original +
+    " The image must look like an authentic photograph taken by a professional human documentary photographer. Avoid illustration, painting, cartoon, CGI, 3D render, artificial-looking faces, excessive sharpening, plastic skin, visual artifacts, watermarks, logos, captions and text.";
+}
+
+function makeJob(prompt, index) {
+  return {
+    id: makeId(),
+    index,
+    prompt,
+    status: "queued",
+    image: null,
+    mimeType: "image/jpeg",
+    error: "",
+    ratio: elements.ratio.value,
+    createdAt: Date.now()
+  };
+}
+
+function counts() {
+  return {
+    total: jobs.length,
+    completed: jobs.filter(j => j.status === "completed").length,
+    failed: jobs.filter(j => j.status === "failed").length,
+    queued: jobs.filter(j => j.status === "queued").length,
+    working: jobs.filter(j => j.status === "working").length
+  };
+}
+
+function render() {
+  const c = counts();
+  const finished = c.completed + c.failed;
+  const percentage = c.total ? Math.round(finished / c.total * 100) : 0;
+
+  elements.total.textContent = c.total;
+  elements.success.textContent = c.completed;
+  elements.failed.textContent = c.failed;
+  elements.waiting.textContent = c.queued;
+  elements.percent.textContent = percentage + "%";
+  elements.progress.style.width = percentage + "%";
+
+  elements.retry.disabled = c.failed === 0 || running;
+  elements.zip.disabled = c.completed === 0;
+  elements.pause.disabled = !running || paused;
+  elements.resume.disabled = !running || !paused;
+  elements.generate.disabled = running || c.queued > 0 || c.working > 0;
+
+  if (running && paused) {
+    elements.status.textContent = "Generation paused. Resume when you're ready.";
+  } else if (running) {
+    elements.status.textContent = "Generating images. Please keep this page open.";
+  } else if (c.queued > 0) {
+    elements.status.textContent = "Images are waiting in the queue.";
+  } else if (c.failed > 0) {
+    elements.status.textContent = "Some images failed. You can retry the failed images.";
+  } else if (c.completed > 0) {
+    elements.status.textContent = "Batch completed successfully.";
+  } else {
+    elements.status.textContent = "Ready. Add prompts to begin.";
+  }
+
+  elements.gallery.innerHTML = "";
+
+  if (!jobs.length) {
+    elements.gallery.innerHTML =
+      '<div class="empty" style="grid-column:1/-1">Your generated images will appear here.</div>';
+    return;
+  }
+
+  jobs.forEach((job, index) => {
+    const card = document.createElement("div");
+    card.className = "image-card";
+
+    if (job.image) {
+      const img = document.createElement("img");
+      img.src = "data:" + job.mimeType + ";base64," + job.image;
+      img.alt = "Generated documentary image " + (index + 1);
+      img.loading = "lazy";
+      card.appendChild(img);
+    } else {
+      const placeholder = document.createElement("div");
+      placeholder.style.aspectRatio = "16 / 9";
+      placeholder.style.display = "grid";
+      placeholder.style.placeItems = "center";
+      placeholder.style.background = "#172235";
+      placeholder.style.color = "#94a3b8";
+      placeholder.style.fontSize = "13px";
+
+      placeholder.textContent =
+        job.status === "working" ? "Generating..." :
+        job.status === "failed" ? "Generation failed" : "Waiting in queue";
+
+      card.appendChild(placeholder);
+    }
+
+    const info = document.createElement("div");
+    info.className = "card-info";
+
+    const title = document.createElement("div");
+    title.className = "card-title";
+    title.textContent = (index + 1) + ". " + job.prompt;
+
+    const bottom = document.createElement("div");
+    bottom.className = "card-bottom";
+
+    const badge = document.createElement("span");
+    badge.className = "badge " + job.status;
+    badge.textContent = job.status.toUpperCase();
+
+    bottom.appendChild(badge);
+
+    if (job.status === "completed" && job.image) {
+      const download = document.createElement("button");
+      download.className = "download-btn";
+      download.textContent = "Download";
+      download.addEventListener("click", () => downloadJob(job));
+      bottom.appendChild(download);
+    }
+
+    info.appendChild(title);
+    info.appendChild(bottom);
+
+    
+    if (job.error) {
+      const error = document.createElement("div");
+      error.className = "error-text";
+      error.textContent = job.error;
+      info.appendChild(error);
+    }
+
+    card.appendChild(info);
+    elements.gallery.appendChild(card);
+  });
+}
+
+function base64ToBlob(base64, mimeType) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+
+  return new Blob([bytes], { type: mimeType || "image/jpeg" });
+}
+
+function downloadJob(job) {
+  if (!job.image) return;
+
+  const blob = base64ToBlob(job.image, job.mimeType);
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "documentary-image-" + job.index + ".jpg";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+async function cropImage(base64, mimeType, ratio) {
+  if (ratio === "16:9") {
+    return { image: base64, mimeType: mimeType || "image/jpeg" };
+  }
+
+  const blob = base64ToBlob(base64, mimeType);
+  const bitmap = await createImageBitmap(blob);
+
+  let width = bitmap.width;
+  let height = bitmap.height;
+  const targetRatio = ratio === "1:1" ? 1 : 9 / 16;
+  const sourceRatio = width / height;
+
+  let sx = 0, sy = 0, sw = width, sh = height;
+
+  if (sourceRatio > targetRatio) {
+    sw = height * targetRatio;
+    sx = (width - sw) / 2;
+  } else {
+    sh = width / targetRatio;
+    sy = (height - sh) / 2;
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(sw);
+  canvas.height = Math.round(sh);
+
+  const context = canvas.getContext("2d");
+  context.drawImage(bitmap, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+
+  const output = await new Promise(resolve => {
+    canvas.toBlob(resolve, "image/jpeg", 0.94);
+  });
+
+  if (!output) throw new Error("Could not prepare the selected image ratio.");
+
+  const buffer = await output.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+
+  return {
+    image: btoa(binary),
+    mimeType: "image/jpeg"
+  };
+}
+
+async function generateOne(job) {
+  job.status = "working";
+  job.error = "";
+  render();
+  scheduleSave();
+
+  try {
+    const response = await fetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: buildPrompt(job.prompt) })
+    });
+
+    let payload;
+
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("The server returned an unreadable response.");
+    }
+
+    if (!response.ok) {
+      throw new Error(payload.error || "Image generation failed (" + response.status + ").");
+    }
+
+    if (!payload.image || typeof payload.image !== "string") {
+      throw new Error("The server did not return a valid image.");
+    }
+
+    const processed = await cropImage(
+      payload.image,
+      payload.mimeType || "image/jpeg",
+      job.ratio || "16:9"
+    );
+
+    job.image = processed.image;
+    job.mimeType = processed.mimeType;
+    job.status = "completed";
+    job.error = "";
+
+  } catch (error) {
+    job.status = "failed";
+    job.error = String(error.message || error).slice(0, 300);
+  }
+
+  render();
+  await saveJobs();
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function workerLoop() {
+  while (running) {
+    if (paused) {
+      await sleep(250);
+      continue;
+    }
+
+    const job = jobs.find(item => item.status === "queued");
+
+    if (!job) break;
+
+    await generateOne(job);
+  }
+}
+
+async function startQueue() {
+  if (running) return;
+
+  const queued = jobs.filter(job => job.status === "queued").length;
+  if (!queued) {
+    render();
+    return;
+  }
+
+  running = true;
+  paused = false;
+  render();
+
+  const workerCount = Math.min(
+    Number(elements.workers.value) || 1,
+    queued
+  );
+
+  activeWorkers = workerCount;
+
+  const workers = [];
+
+  for (let i = 0; i < workerCount; i++) {
+    workers.push(workerLoop());
+  }
+
+  await Promise.all(workers);
+
+  running = false;
+  paused = false;
+  activeWorkers = 0;
+
+  await saveJobs();
+  render();
+}
+
+elements.generate.addEventListener("click", async () => {
+  if (running) return;
+
+  const prompts = getPrompts();
+
+  if (!prompts.length) {
+    alert("Please add at least one image prompt.");
+    return;
+  }
+
+  if (prompts.length > MAX_PROMPTS) {
+    alert("You can generate a maximum of 50 prompts per batch.");
+    return;
+  }
+
+  if (jobs.length) {
+    const confirmed = confirm(
+      "Starting a new batch will replace the current gallery. Continue?"
+    );
+    if (!confirmed) return;
+  }
+
+  jobs = prompts.map((prompt, index) => makeJob(prompt, index + 1));
+
+  render();
+  await saveJobs();
+  startQueue();
+});
+
+elements.pause.addEventListener("click", () => {
+  if (!running) return;
+  paused = true;
+  render();
+});
+
+elements.resume.addEventListener("click", () => {
+  if (!running || !paused) return;
+  paused = false;
+  render();
+});
+
+elements.retry.addEventListener("click", async () => {
+  if (running) return;
+
+  jobs.forEach(job => {
+    if (job.status === "failed") {
+      job.status = "queued";
+      job.error = "";
+    }
+  });
+
+  render();
+  await saveJobs();
+  startQueue();
+});
+
+elements.clear.addEventListener("click", async () => {
+  if (running) {
+    alert("Please wait for generation to finish before clearing the batch.");
+    return;
+  }
+
+  if (!jobs.length) return;
+
+  if (!confirm("Clear all generated images and the current batch?")) return;
+
+  jobs = [];
+  render();
+  await saveJobs();
+});
+
+elements.zip.addEventListener("click", async () => {
+  const completed = jobs.filter(job => job.status === "completed" && job.image);
+
+  if (!completed.length) return;
+
+  if (typeof JSZip === "undefined") {
+    alert("ZIP library could not load. Please refresh the page and try again.");
+    return;
+  }
+
+  elements.zip.disabled = true;
+  elements.zip.textContent = "Preparing ZIP...";
+
+  try {
+    const zip = new JSZip();
+
+    completed.forEach((job, index) => {
+      const blob = base64ToBlob(job.image, job.mimeType);
+      const extension = job.mimeType === "image/png" ? "png" : "jpg";
+
+      zip.file(
+        "documentary-image-" + String(job.index || index + 1).padStart(2, "0") + "." + extension,
+        blob
+      );
+    });
+
+    const content = await zip.generateAsync({ type: "blob" });
+    const url = URL.createObjectURL(content);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "documentary-images.zip";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+  } catch (error) {
+    alert("Could not create ZIP file: " + error.message);
+  }
+
+  elements.zip.textContent = "⬇ Download ZIP";
+  render();
+});
+
+async function initialize() {
+  updatePromptCount();
+
+  try {
+    await openDatabase();
+    await restoreJobs();
+    elements.status.textContent = jobs.length
+      ? "Previous batch restored from browser storage."
+      : "Ready. Add prompts to begin.";
+  } catch {
+    elements.status.textContent =
+      "Browser storage is unavailable. Images will remain until this page is closed.";
+  }
+
+  render();
+}
+
+initialize();
+
+})();
+</script>
+</body>
+</html>
